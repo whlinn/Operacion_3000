@@ -1,0 +1,444 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TVA // OPERACIÓN 3000</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 25px 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(ellipse at center, #263b25, #101a13 55%, #080d09);
+  color: #d9e6c9;
+  font-family: "Courier New", monospace;
+}
+
+.terminal {
+  width: 100%;
+  max-width: 680px;
+  padding: 30px 22px;
+  border: 2px solid #9aab69;
+  background: rgba(12, 22, 14, .97);
+  box-shadow: 0 0 35px #607d3b55;
+}
+
+.content { text-align: center; }
+
+.topline {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #a6b67c;
+  font-size: 10px;
+  letter-spacing: 2px;
+  border-bottom: 1px solid #637449;
+  padding-bottom: 12px;
+}
+
+.warning {
+  display: inline-block;
+  color: #ffb15b;
+  border: 1px solid #ff9e48;
+  padding: 7px 13px;
+  font-size: 11px;
+  letter-spacing: 3px;
+  margin-top: 28px;
+}
+
+h1 {
+  color: #d2e59b;
+  font-size: clamp(28px, 7vw, 44px);
+  letter-spacing: 4px;
+  margin: 22px 0 5px;
+  text-shadow: 0 0 15px #a3c76b66;
+}
+
+.subtitle {
+  color: #9caa83;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.symbol {
+  font-size: 60px;
+  color: #b8cc7b;
+  margin: 25px 0 10px;
+  text-shadow: 0 0 20px #a3c76b;
+  animation: pulse 2.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: .7; }
+  50% { opacity: 1; text-shadow: 0 0 30px #d5ed83; }
+}
+
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #a6b67c, transparent);
+  margin: 25px 0;
+}
+
+.message {
+  border: 1px solid #62794a;
+  background: #18251a;
+  padding: 20px 15px;
+  margin: 22px 0;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.label {
+  color: #c5d68c;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+button {
+  background: #a9bd70;
+  color: #10180e;
+  border: none;
+  padding: 15px 20px;
+  width: 100%;
+  max-width: 320px;
+  font-family: inherit;
+  font-weight: bold;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+button:hover {
+  background: #d4e8a0;
+  box-shadow: 0 0 18px #b9d77b66;
+}
+
+.hidden { display: none !important; }
+
+input {
+  width: 100%;
+  max-width: 440px;
+  padding: 15px;
+  background: #0b130c;
+  border: 1px solid #91a75e;
+  color: #e1edc9;
+  text-align: center;
+  font-family: inherit;
+  font-size: 14px;
+  margin: 15px 0;
+}
+
+input:focus { outline: 1px solid #d4e8a0; }
+
+#feedback {
+  min-height: 25px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.footer {
+  border-top: 1px solid #637449;
+  margin-top: 30px;
+  padding-top: 15px;
+  color: #778c5d;
+  font-size: 10px;
+  line-height: 2;
+}
+
+.blink { animation: blink 1s steps(2, start) infinite; }
+
+@keyframes blink { to { visibility: hidden; } }
+
+.progress-track {
+  width: 100%;
+  height: 12px;
+  border: 1px solid #91a75e;
+  margin: 25px 0 12px;
+  padding: 2px;
+}
+
+.progress-bar {
+  width: 0%;
+  height: 100%;
+  background: #c5dc85;
+  transition: width .12s linear;
+  box-shadow: 0 0 12px #c5dc85;
+}
+
+#loadingText {
+  color: #c5dc85;
+  font-size: 12px;
+  min-height: 25px;
+}
+
+.alert {
+  border: 1px solid #ffb15b;
+  color: #ffcc83;
+  padding: 22px 12px;
+  margin: 20px 0;
+  animation: alertPulse 1s infinite alternate;
+}
+
+@keyframes alertPulse {
+  from { box-shadow: 0 0 4px #ffb15b33; }
+  to { box-shadow: 0 0 22px #ffb15b88; }
+}
+
+.reveal {
+  animation: appear 1.2s ease both;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.typing {
+  overflow: hidden;
+  white-space: pre-line;
+  animation: appear 1s ease both;
+}
+
+@media (max-width: 450px) {
+  .terminal { padding: 22px 14px; }
+  .topline { font-size: 8px; }
+}
+</style>
+</head>
+
+<body>
+<main class="terminal">
+<div class="content">
+
+  <div class="topline">
+    <span>TVA // ARCHIVOS</span>
+    <span>SECTOR 3000</span>
+  </div>
+
+  <!-- PANTALLA DE CARGA -->
+  <section id="loading">
+    <div class="symbol">⌛</div>
+    <h1>TVA SYSTEM</h1>
+    <p class="subtitle" id="loadingText">Conectando con la línea temporal...</p>
+
+    <div class="progress-track">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <p class="label">INICIALIZANDO PROTOCOLO 3000</p>
+  </section>
+
+  <!-- EXPEDIENTE -->
+  <section id="mainScreen" class="hidden">
+
+    <div class="warning">⚠ CLASIFICACIÓN CONFIDENCIAL ⚠</div>
+
+    <h1>OPERACIÓN 3000</h1>
+
+    <p class="subtitle">
+      AUTORIDAD DE VARIACIÓN TEMPORAL<br>
+      DEPARTAMENTO DE ANOMALÍAS
+    </p>
+
+    <div class="divider"></div>
+
+    <div class="symbol">⌛</div>
+
+    <p class="label">EXPEDIENTE N.º 3000-001</p>
+
+    <div class="message">
+      Se ha detectado una anomalía en una línea temporal.
+      <br><br>
+      El sujeto ha alterado acontecimientos importantes
+      y su expediente requiere autorización especial.
+      <br><br>
+      Tu misión es descubrir el mensaje oculto para
+      continuar con la investigación.
+    </div>
+
+    <button id="startButton">ABRIR EXPEDIENTE →</button>
+  </section>
+
+  <!-- MISIÓN -->
+  <section id="mission" class="hidden">
+
+    <div class="divider"></div>
+
+    <p class="label">ARCHIVO ENCRIPTADO // NIVEL 01</p>
+    <h2>MENSAJE DETECTADO</h2>
+
+    <p class="subtitle">
+      Se ha encontrado una transmisión cifrada.
+      Descifra su contenido para desbloquear el expediente.
+    </p>
+
+    <div class="message">
+      DXQTXH HVWHPRV OHMRV VLHPSUH WH HOLMR
+    </div>
+
+    <p class="label">PISTA DEL SISTEMA</p>
+
+    <p class="subtitle">
+      Todas las letras han avanzado tres posiciones
+      en el abecedario.
+    </p>
+
+    <input
+      type="text"
+      id="answer"
+      placeholder="Introduce el mensaje..."
+      autocomplete="off"
+    >
+
+    <button id="checkButton">VALIDAR TRANSMISIÓN</button>
+
+    <p id="feedback"></p>
+  </section>
+
+  <!-- ALERTA DE ÉXITO -->
+  <section id="alertScreen" class="hidden">
+    <div class="divider"></div>
+    <div class="alert">
+      <div class="symbol">⚠</div>
+      <h2>ANOMALÍA ACEPTADA</h2>
+      <p class="subtitle">
+        TRANSMISIÓN VALIDADA.<br>
+        ALTERACIÓN TEMPORAL CONFIRMADA.
+      </p>
+      <p class="label">PREPARANDO RESOLUCIÓN...</p>
+    </div>
+  </section>
+
+  <!-- MENSAJE FINAL -->
+  <section id="success" class="hidden">
+    <div class="divider"></div>
+    <div class="symbol">✦</div>
+
+    <p class="label">RESULTADO DE LA INVESTIGACIÓN</p>
+    <h2 class="success-title">ANOMALÍA CONFIRMADA</h2>
+
+    <div class="message typing" id="finalMessage">
+      Tras analizar todas las líneas temporales disponibles,
+      se ha determinado que esta anomalía no debe ser corregida.
+
+      Es demasiado especial para perderla.
+
+      Hay miles de kilómetros entre nosotros,
+      pero ninguna distancia ha conseguido cambiar
+      lo importante que eres para mí.
+
+      Si pudiera volver a elegir entre todas las posibilidades,
+      en todos los universos y en todas las líneas temporales,
+      volvería a elegirte a ti.
+
+      — Tu pequitas, te amo psiempre mi amor 💗
+    </div>
+
+    <p class="subtitle">
+      RESOLUCIÓN TVA: NO INTERVENIR EN ESTA LÍNEA TEMPORAL.
+    </p>
+  </section>
+
+  <div class="footer">
+    TVA // CONTROL DE LÍNEAS TEMPORALES<br>
+    ACCESO RESTRINGIDO · ARCHIVO 3000-001<br>
+    <span class="blink">█</span> SISTEMA OPERATIVO
+  </div>
+
+</div>
+</main>
+
+<script>
+const loading = document.getElementById("loading");
+const mainScreen = document.getElementById("mainScreen");
+const progressBar = document.getElementById("progressBar");
+const loadingText = document.getElementById("loadingText");
+
+const mission = document.getElementById("mission");
+const alertScreen = document.getElementById("alertScreen");
+const success = document.getElementById("success");
+
+const startButton = document.getElementById("startButton");
+const checkButton = document.getElementById("checkButton");
+const answer = document.getElementById("answer");
+const feedback = document.getElementById("feedback");
+
+const loadingMessages = [
+  "Conectando con la línea temporal...",
+  "Analizando anomalías...",
+  "Buscando expediente 3000-001...",
+  "Acceso autorizado."
+];
+
+let progress = 0;
+
+const loadingInterval = setInterval(function() {
+  progress += 2;
+  progressBar.style.width = progress + "%";
+
+  if (progress === 25) loadingText.textContent = loadingMessages[1];
+  if (progress === 55) loadingText.textContent = loadingMessages[2];
+  if (progress === 85) loadingText.textContent = loadingMessages[3];
+
+  if (progress >= 100) {
+    clearInterval(loadingInterval);
+
+    setTimeout(function() {
+      loading.classList.add("hidden");
+      mainScreen.classList.remove("hidden");
+      mainScreen.classList.add("reveal");
+    }, 600);
+  }
+}, 60);
+
+startButton.addEventListener("click", function() {
+  mainScreen.classList.add("hidden");
+  mission.classList.remove("hidden");
+  mission.classList.add("reveal");
+  answer.focus();
+});
+
+function validateAnswer() {
+  const response = answer.value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z]/g, "");
+
+  if (response === "aunqueestemoslejossiempreteelijo") {
+    feedback.textContent = "TRANSMISIÓN VALIDADA.";
+    feedback.style.color = "#d8eca0";
+
+    mission.classList.add("hidden");
+    alertScreen.classList.remove("hidden");
+    alertScreen.classList.add("reveal");
+
+    setTimeout(function() {
+      alertScreen.classList.add("hidden");
+      success.classList.remove("hidden");
+      success.classList.add("reveal");
+      success.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 3500);
+
+  } else {
+    feedback.textContent = "ERROR DE TRANSMISIÓN. VUELVE A INTENTARLO.";
+    feedback.style.color = "#ffae75";
+  }
+}
+
+checkButton.addEventListener("click", validateAnswer);
+
+answer.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") validateAnswer();
+});
+</script>
+
+</body>
+</html>
